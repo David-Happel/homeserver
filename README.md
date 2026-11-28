@@ -14,7 +14,6 @@ homeserver/
 │   ├── docker-compose.yml
 │   ├── hwaccel.transcoding.yml
 │   ├── .env               # git-ignored (DB password)
-│   ├── HOMESERVER.md      # private planning notes, git-ignored
 │   ├── nginx/immich.conf
 │   ├── library/           # uploads (git-ignored, created by migration)
 │   └── postgres/          # DB data (git-ignored, created by migration)
@@ -26,6 +25,7 @@ homeserver/
 │       ├── .env.example
 │       └── README.md
 └── docs/
+    └── HOMESERVER.md      # private planning notes, git-ignored
 ```
 
 Rules:

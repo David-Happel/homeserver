@@ -40,7 +40,7 @@ current state and TODO list.
 
 - `README.md` — layout, conventions, current state, TODO list. Keep it in
   sync when adding or changing stacks.
-- `immich/HOMESERVER.md` — private planning notes (**git-ignored, contains
+- `docs/HOMESERVER.md` — private planning notes (**git-ignored, contains
   no secrets but is not for publication**). Read it for background on
   decisions; do not commit it.
 - `docs/` — topic docs (network, backup) as they are written.
