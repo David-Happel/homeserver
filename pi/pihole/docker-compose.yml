@@ -1,0 +1,29 @@
+# Pi-hole DNS — runs on the Raspberry Pi
+# Deploy: copy pi/ to the Pi, then `docker compose up -d`
+# Docs: https://docs.pi-hole.net
+
+name: pihole
+
+services:
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "80:80/tcp"     # web UI — only service on the Pi, so :80 is fine
+    environment:
+      TZ: ${TZ}
+      # set in .env (copy .env.example); change after first login
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      # upstream resolvers used when Pi-hole doesn't answer
+      FTLCONF_dns_upstreams: 1.1.1.1;8.8.8.8
+      # let the router hand out Pi-hole as DNS via DHCP, or set DNS on clients
+      FTLCONF_dns_listeningMode: all
+    volumes:
+      - ./etc-pihole:/etc/pihole
+      # uncomment if you also want Pi-hole as the Pi's own DHCP server:
+      # - ./etc-dnsmasq.d:/etc/dnsmasq.d
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped

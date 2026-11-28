@@ -1,0 +1,9 @@
+# secrets & private notes
+.env
+HOMESERVER.md
+
+# data volumes (never commit)
+immich/library/
+immich/postgres/
+pi/pihole/etc-pihole/
+backups/
