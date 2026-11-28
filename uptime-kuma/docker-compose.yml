@@ -1,0 +1,15 @@
+# Uptime-Kuma — monitoring / status alerts
+# UI: http://192.168.1.115:3001 (first visit = create admin account)
+# Docs: https://github.com/louislam/uptime-kuma
+
+name: uptime-kuma
+
+services:
+  uptime-kuma:
+    container_name: uptime_kuma
+    image: louislam/uptime-kuma:1
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

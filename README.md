@@ -18,6 +18,8 @@ homeserver/
 │   ├── nginx/immich.conf
 │   ├── library/           # uploads (git-ignored, created by migration)
 │   └── postgres/          # DB data (git-ignored, created by migration)
+├── uptime-kuma/           # monitoring (this host)
+│   └── docker-compose.yml # UI on :3001, data in ./data (git-ignored)
 ├── pi/                    # Raspberry Pi host
 │   └── pihole/            # DNS + ad blocking + local DNS records
 │       ├── docker-compose.yml
@@ -56,5 +58,6 @@ Rules:
 - [ ] Deploy Pi-hole on the Pi (see pi/pihole/README.md)
 - [ ] DHCP reservation for the laptop in the Zyxel
 - [ ] Install Dockge (manages these same compose files)
-- [ ] Add Uptime-Kuma + restic backup job (uploads, pg_dump, this repo)
+- [x] Add Uptime-Kuma (monitors Immich, Pi-hole)
+- [ ] Add restic backup job (uploads, pg_dump, this repo)
 - [ ] Later: DDNS + port forwarding; Caddy/Traefik if service count grows
