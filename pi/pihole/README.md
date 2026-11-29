@@ -2,6 +2,30 @@
 
 One stack directory, same convention as the other hosts: config in Git, data volumes ignored.
 
+## OS choice
+
+Use **Raspberry Pi OS Lite (64-bit)** — plain Debian without a desktop.
+It matches this repo's workflow (git clone, Docker Compose, `.env` files),
+and every selfhosted image we might add runs on it. DietPi is a fine lighter
+alternative for older Pis; skip Ubuntu Server (snap noise) and desktop
+variants.
+
+Run Pi-hole in Docker (this compose), not via the bare-metal installer —
+the standalone install assumes it owns the whole box, which doesn't work
+once other services share the Pi.
+
+## Port 53 gotcha (do this before first start)
+
+Debian-based systems run `systemd-resolved`, which listens on
+`127.0.0.53:53` and blocks Pi-hole's DNS bind. On the Pi:
+
+```sh
+sudo sed -i 's/^#\?DNSStubListener=.*/DNSStubListener=no/' /etc/systemd/resolved.conf
+sudo systemctl restart systemd-resolved
+```
+
+If Pi-hole's container starts but DNS doesn't answer, this is why.
+
 ## First deploy
 
 ```sh
