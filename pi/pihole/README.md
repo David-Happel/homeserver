@@ -44,14 +44,17 @@ docker compose up -d
 
 ## Then point the network at it
 
-1. Reserve the Pi's IP (`.11`) in the Zyxel router — make sure the entry is
+1. [x] Reserve the Pi's IP (`.11`) in the Zyxel router — make sure the entry is
    **enabled** (disabled reservations are silently ignored), and that the
    DHCP pool includes `.11`.
-2. Set the DNS server handed out by the router's DHCP to the Pi's IP.
-   (The Zyxel has no local DNS records — Pi-hole now fills that gap.)
-3. Keep a fallback: note the router IP (192.168.1.1) and a public resolver
+2. [x] Set the DNS server handed out by the router's DHCP to the Pi's IP —
+   and **remove any secondary public DNS** (e.g. `1.1.1.1`): clients would
+   use it and bypass Pi-hole entirely. (The Zyxel has no local DNS records —
+   Pi-hole now fills that gap.)
+3. [x] Keep a fallback: note the router IP (192.168.1.1) and a public resolver
    (1.1.1.1) somewhere reachable offline. If the Pi is down, name resolution
-   for the whole LAN dies with it.
+   for the whole LAN dies with it — the laptop's direct-IP nginx block
+   (`http://192.168.1.10`) still works as an escape hatch.
 
 ## Local DNS: routes `photos.davidhappel.nl` to Immich on the LAN
 

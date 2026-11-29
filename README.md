@@ -44,7 +44,8 @@ Rules:
 - **Router:** Zyxel at `192.168.1.1` (no local DNS records — Pi-hole takes that role)
 - **Immich:** running from `immich/` here; nginx reverse proxy on :80/:443,
   Let's Encrypt cert for `photos.davidhappel.nl`, certbot renew loop
-- **Pi:** Pi-hole stack under `pi/pihole/`, not yet deployed
+- **Pi:** Pi-hole live on `192.168.1.11` (Pi 4B) — router DHCP points clients
+  at it; local DNS record routes `photos.davidhappel.nl → 192.168.1.10`
 
 ## Running & updating services
 
@@ -120,7 +121,7 @@ docker compose run --rm certbot certonly --webroot -w /var/www/certbot --email y
 ## TODO
 
 - [x] Move stacks into this repo layout; init git
-- [ ] Deploy Pi-hole on the Pi (see pi/pihole/README.md)
+- [x] Deploy Pi-hole on the Pi (see pi/pihole/README.md)
 - [x] DHCP reservations in the Zyxel (Zbook .10, Pi .11 — entries must be enabled)
 - [ ] Install Dockge (manages these same compose files)
 - [x] Add Uptime-Kuma (monitors Immich, Pi-hole)
