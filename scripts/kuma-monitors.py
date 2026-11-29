@@ -65,7 +65,8 @@ def main() -> int:
                 print(f"  exists  {name}")
                 continue
             result = api.add_monitor(name=name, **kwargs)
-            ok = result.get("ok") or result.get("monitorId")
+            # v2 returns {'msg': 'successAdded', 'monitorID': N} (capital D)
+            ok = result.get("ok") or result.get("monitorID")
             print(f"  {'added' if ok else 'FAILED'}  {name}  ({result})")
     return 0
 
