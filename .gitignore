@@ -2,6 +2,9 @@
 .env
 HOMESERVER.md
 
+# python venv (kuma-monitors script)
+.venv/
+
 # data volumes (never commit)
 immich/library/
 immich/postgres/

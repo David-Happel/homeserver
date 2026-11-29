@@ -3,7 +3,8 @@
 
 Run after (re)deploying Uptime-Kuma to ensure the standard monitors exist:
 
-    pip install uptime-kuma-api2
+    python3 -m venv .venv && .venv/bin/pip install uptime-kuma-api2
+    .venv/bin/python scripts/kuma-monitors.py   # with KUMA_* env vars below
     KUMA_URL=http://192.168.1.10:3001 \
     KUMA_USER=admin KUMA_PASS=... ./scripts/kuma-monitors.py
 
