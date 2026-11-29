@@ -36,9 +36,11 @@ MONITORS = {
     ),
     "Pi-hole DNS": dict(
         type=MonitorType.DNS,
-        hostname="192.168.1.11",
-        # resolves a public name so upstream forwarding is tested too
-        dns_resolve_server="1.1.1.1",
+        # the name to resolve — a public name so Pi-hole's upstream
+        # forwarding path is exercised, not just its local records
+        hostname="example.com",
+        # the server to ask — this is what actually tests Pi-hole
+        dns_resolve_server="192.168.1.11",
         port=53,
         interval=60,
     ),
