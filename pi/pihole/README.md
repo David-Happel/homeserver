@@ -44,7 +44,9 @@ docker compose up -d
 
 ## Then point the network at it
 
-1. Reserve the Pi's IP in the Zyxel router (DHCP reservation).
+1. Reserve the Pi's IP (`.11`) in the Zyxel router — make sure the entry is
+   **enabled** (disabled reservations are silently ignored), and that the
+   DHCP pool includes `.11`.
 2. Set the DNS server handed out by the router's DHCP to the Pi's IP.
    (The Zyxel has no local DNS records — Pi-hole now fills that gap:
    add local records under *Local DNS → DNS records*, e.g.
