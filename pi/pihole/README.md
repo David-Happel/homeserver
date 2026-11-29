@@ -89,6 +89,19 @@ Why it's safe:
 After adding the record, clear the stale IP on clients if needed: toggle
 Wi-Fi off/on (phones) or `sudo resolvectl flush-caches` on Linux.
 
+### Gotcha: changing router DNS doesn't reach running containers
+
+Docker snapshots the host's `/etc/resolv.conf` into containers at creation.
+If a container is (re)created while the host lease still carries an old or
+secondary public DNS (e.g. `1.1.1.1`), the container keeps bypassing Pi-hole
+— and musl-based images (Alpine, like uptime-kuma) query nameservers in
+parallel, so the public resolver often wins the race. Symptom: monitors or
+apps in containers resolve the *public* IP for local names and time out on
+hairpin NAT, while the host resolves fine.
+
+Fix: renew the host lease, then `docker compose up -d --force-recreate` the
+affected stacks.
+
 ## Files
 
 - `docker-compose.yml` — the stack (Pi-hole v6, FTLCONF_* env vars)
