@@ -48,12 +48,40 @@ docker compose up -d
    **enabled** (disabled reservations are silently ignored), and that the
    DHCP pool includes `.11`.
 2. Set the DNS server handed out by the router's DHCP to the Pi's IP.
-   (The Zyxel has no local DNS records — Pi-hole now fills that gap:
-   add local records under *Local DNS → DNS records*, e.g.
-   `photos.davidhappel.nl → 192.168.1.10`.)
+   (The Zyxel has no local DNS records — Pi-hole now fills that gap.)
 3. Keep a fallback: note the router IP (192.168.1.1) and a public resolver
    (1.1.1.1) somewhere reachable offline. If the Pi is down, name resolution
    for the whole LAN dies with it.
+
+## Local DNS: routes `photos.davidhappel.nl` to Immich on the LAN
+
+The Zyxel can't store local DNS records, so clients on the Wi-Fi currently
+need the raw IP (`http://192.168.1.10`) for Immich. Pi-hole replaces that:
+it resolves the public name to the laptop's LAN IP, so the Immich app (and
+browsers) just use `https://photos.davidhappel.nl` everywhere — same URL on
+Wi-Fi and on mobile data, valid TLS either way.
+
+Setup, in Pi-hole's web UI (`http://192.168.1.11`):
+
+- *Local DNS → DNS records*: add
+  `photos.davidhappel.nl` → `192.168.1.10`
+- Add one record per future service the same way (`<name>.davidhappel.nl`
+  → `192.168.1.10`); keeping every service on the laptop at one IP is why
+  its reservation matters.
+
+Why it's safe:
+
+- The laptop's nginx serves the same hostname on :443 with a valid
+  Let's Encrypt cert, so LAN clients get no certificate warnings.
+- Pi-hole's DNS rebinding protection does **not** block this: answers for
+  names defined as local records are explicitly allowed to point at private
+  IPs. (If you ever use conditional forwarding instead and clients suddenly
+  can't reach the domain, check the rebinding setting.)
+- Public resolution is unaffected — clients outside the LAN still get the
+  real public IP, which matters later for DDNS + port forwarding.
+
+After adding the record, clear the stale IP on clients if needed: toggle
+Wi-Fi off/on (phones) or `sudo resolvectl flush-caches` on Linux.
 
 ## Files
 
