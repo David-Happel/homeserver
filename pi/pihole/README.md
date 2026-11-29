@@ -4,6 +4,12 @@ One stack directory, same convention as the other hosts: config in Git, data vol
 
 ## OS choice
 
+**Pi hardware:** Raspberry Pi 4B. No USB flashing on the 4B — write the OS
+to the microSD with a card reader (or the laptop's SD slot + microSD
+adapter), using Raspberry Pi Imager: choose *Raspberry Pi OS Lite (64-bit)*,
+and in the OS customization set hostname, enable SSH, and paste your SSH
+public key so the Pi is reachable headless on first boot.
+
 Use **Raspberry Pi OS Lite (64-bit)** — plain Debian without a desktop.
 It matches this repo's workflow (git clone, Docker Compose, `.env` files),
 and every selfhosted image we might add runs on it. DietPi is a fine lighter
