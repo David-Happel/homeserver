@@ -95,6 +95,7 @@ services:
       - immich-server
     networks:
       - immich-net
+      - kuma-net   # external: lets nginx reach the uptime-kuma stack
 
   # --- Certbot ------------------------------------------s
   # one‑time run to obtain the initial certs
@@ -122,7 +123,10 @@ services:
 
 networks:
   immich-net:
-    driver: bridge  
+    driver: bridge
+  kuma-net:
+    external: true
+    name: uptime-kuma_default
 
 volumes:
   model-cache:
