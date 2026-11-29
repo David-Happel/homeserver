@@ -71,6 +71,9 @@ Setup, in Pi-hole's web UI (`http://192.168.1.11`):
 - Add one record per future service the same way (`<name>.davidhappel.nl`
   → `192.168.1.10`); keeping every service on the laptop at one IP is why
   its reservation matters.
+- Pi-hole itself needs no reverse proxy: `pihole.davidhappel.nl` →
+  `192.168.1.11` works as soon as the record exists, because its webserver
+  answers any hostname on :80. UI lives under `/admin`.
 
 Why it's safe:
 
