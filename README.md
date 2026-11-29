@@ -38,7 +38,9 @@ Rules:
 
 ## Current state
 
-- **This host:** laptop running Docker (Wi-Fi `wlp2s0`, `192.168.1.115/24`, dynamic lease)
+- **This host:** laptop (Zbook) running Docker (Wi-Fi `wlp2s0`, reserved `192.168.1.10`)
+- **Router:** Zyxel at `192.168.1.1` (DHCP pool .100–.254, reservations for infra at .10/.11)
+- **Raspberry Pi:** Pi 4B, reserved `192.168.1.11` — will run Pi-hole + local DNS
 - **Router:** Zyxel at `192.168.1.1` (no local DNS records — Pi-hole takes that role)
 - **Immich:** running from `immich/` here; nginx reverse proxy on :80/:443,
   Let's Encrypt cert for `photos.davidhappel.nl`, certbot renew loop

@@ -48,7 +48,7 @@ docker compose up -d
 2. Set the DNS server handed out by the router's DHCP to the Pi's IP.
    (The Zyxel has no local DNS records — Pi-hole now fills that gap:
    add local records under *Local DNS → DNS records*, e.g.
-   `photos.davidhappel.nl → 192.168.1.115`.)
+   `photos.davidhappel.nl → 192.168.1.10`.)
 3. Keep a fallback: note the router IP (192.168.1.1) and a public resolver
    (1.1.1.1) somewhere reachable offline. If the Pi is down, name resolution
    for the whole LAN dies with it.
