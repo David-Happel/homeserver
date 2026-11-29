@@ -121,7 +121,7 @@ docker compose run --rm certbot certonly --webroot -w /var/www/certbot --email y
 
 - [x] Move stacks into this repo layout; init git
 - [ ] Deploy Pi-hole on the Pi (see pi/pihole/README.md)
-- [ ] DHCP reservation for the laptop in the Zyxel
+- [x] DHCP reservations in the Zyxel (Zbook .10, Pi .11 — entries must be enabled)
 - [ ] Install Dockge (manages these same compose files)
 - [x] Add Uptime-Kuma (monitors Immich, Pi-hole)
 - [ ] Add restic backup job (uploads, pg_dump, this repo)
