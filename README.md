@@ -44,13 +44,76 @@ Rules:
   Let's Encrypt cert for `photos.davidhappel.nl`, certbot renew loop
 - **Pi:** Pi-hole stack under `pi/pihole/`, not yet deployed
 
+## Running & updating services
+
+All stacks run via Docker Compose from their own directory — always `cd`
+into the stack dir first so `.env` and relative paths resolve.
+
+### This host (laptop)
+
+```sh
+cd ~/homeserver/immich          # or ~/homeserver/uptime-kuma
+
+docker compose up -d            # start / apply changes
+docker compose ps               # status + health
+docker compose logs -f --tail=100
+docker compose down             # stop (named volumes are kept)
+```
+
+### Updating a service
+
+```sh
+cd ~/homeserver/immich
+docker compose pull             # fetch new images
+docker compose up -d            # recreate only changed containers
+docker image prune -f           # optional: drop old dangling images
+```
+
+Check `docker compose ps` afterwards — every service should show
+`(healthy)`. For Immich specifically, verify the API after an update:
+
+```sh
+curl -s http://localhost/api/server/version
+```
+
+The database image in `immich/docker-compose.yml` is pinned to a specific
+Postgres/vectorchord version on purpose — only change it when the Immich
+release notes say so, and back up `postgres/` first (DB migrations run
+automatically on first start after an update).
+
+### After editing nginx config
+
+```sh
+cd ~/homeserver/immich && docker compose restart immich-proxy
+```
+
+(Required — a plain `nginx -s reload` inside the container is not enough,
+see Conventions below.)
+
+### Pi-hole (Raspberry Pi)
+
+The stack is managed on the Pi, not from the laptop. Full first-deploy steps
+are in `pi/pihole/README.md`; after that, on the Pi:
+
+```sh
+cd ~/pihole
+docker compose pull && docker compose up -d
+```
+
+### TLS (Immich, this host)
+
+Certbot renews automatically in the background (12-hour loop). Only needed
+once, or after wiping the `letsencrypt` volume (from `immich/`):
+
+```sh
+docker compose run --rm certbot certonly --webroot -w /var/www/certbot --email you@example.com --agree-tos --no-eff-email -d photos.davidhappel.nl
+```
+
 ## Conventions
 
 - nginx config is a single-file bind mount: after edits run
   `docker compose restart immich-proxy` (plain reload is not enough).
 - `.env` files contain secrets — never commit. `.env.example` is the template.
-- Certbot one-time run (from `immich/`):
-  `docker compose run --rm certbot certonly --webroot -w /var/www/certbot --email you@example.com --agree-tos --no-eff-email -d photos.davidhappel.nl`
 
 ## TODO
 
