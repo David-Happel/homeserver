@@ -42,37 +42,33 @@ cp .env.example .env && vim .env        # set PIHOLE_PASSWORD
 docker compose up -d
 ```
 
-## Then point the network at it
+## Then point the network at it (history: Zyxel era, superseded by DHCP-on-Pi-hole)
 
-1. [x] Reserve the Pi's IP (`.11`) in the Zyxel router — make sure the entry is
-   **enabled** (disabled reservations are silently ignored), and that the
-   DHCP pool includes `.11`.
-2. [x] Set the DNS server handed out by the router's DHCP to the Pi's IP —
-   and **remove any secondary public DNS** (e.g. `1.1.1.1`): clients would
-   use it and bypass Pi-hole entirely. (The Zyxel has no local DNS records —
-   Pi-hole now fills that gap.)
-3. [x] Keep a fallback: note the router IP (192.168.1.1) and a public resolver
-   (1.1.1.1) somewhere reachable offline. If the Pi is down, name resolution
-   for the whole LAN dies with it — the laptop's direct-IP nginx block
-   (`http://192.168.1.10`) still works as an escape hatch.
+Originally the Zyxel router's DHCP handed clients the Pi-hole as DNS. The
+router swap made that impossible (new router can't set DHCP DNS to an
+internal IP), so **Pi-hole now runs DHCP itself** — see the DHCP section
+above. Kept for reference; escape hatch still valid:
+
+- If the Pi is down, name resolution for the whole LAN dies with it — the
+  laptop's direct-IP nginx block (`http://192.168.178.10`) still works as an
+  escape hatch, and re-enabling the router's DHCP recovers the network.
 
 ## Local DNS: routes `photos.davidhappel.nl` to Immich on the LAN
 
-The Zyxel can't store local DNS records, so clients on the Wi-Fi currently
-need the raw IP (`http://192.168.1.10`) for Immich. Pi-hole replaces that:
+The router can't store local DNS records, so Pi-hole fills that gap:
 it resolves the public name to the laptop's LAN IP, so the Immich app (and
 browsers) just use `https://photos.davidhappel.nl` everywhere — same URL on
 Wi-Fi and on mobile data, valid TLS either way.
 
-Setup, in Pi-hole's web UI (`http://192.168.1.11`):
+Setup, in Pi-hole's web UI (`http://192.168.178.11/admin`):
 
 - *Local DNS → DNS records*: add
-  `photos.davidhappel.nl` → `192.168.1.10`
+  `photos.davidhappel.nl` → `192.168.178.10`
 - Add one record per future service the same way (`<name>.davidhappel.nl`
-  → `192.168.1.10`); keeping every service on the laptop at one IP is why
-  its reservation matters.
+  → `192.168.178.10`); keeping every service on the laptop at one IP is why
+  its static IP matters.
 - Pi-hole itself needs no reverse proxy: `pihole.davidhappel.nl` →
-  `192.168.1.11` works as soon as the record exists, because its webserver
+  `192.168.178.11` works as soon as the record exists, because its webserver
   answers any hostname on :80. UI lives under `/admin`.
 
 Why it's safe:

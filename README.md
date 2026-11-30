@@ -38,14 +38,21 @@ Rules:
 
 ## Current state
 
-- **This host:** laptop (Zbook) running Docker (Wi-Fi `wlp2s0`, reserved `192.168.1.10`)
-- **Router:** Zyxel at `192.168.1.1` (DHCP pool .100–.254, reservations for infra at .10/.11)
-- **Raspberry Pi:** Pi 4B, reserved `192.168.1.11` — will run Pi-hole + local DNS
-- **Router:** Zyxel at `192.168.1.1` (no local DNS records — Pi-hole takes that role)
+- **This host:** laptop (Zbook) running Docker — Immich + Uptime-Kuma.
+  Static IP `192.168.178.10/24` on Wi-Fi `wlp2s0` (`ipv4.method manual`),
+  DNS pinned to the Pi-hole (`192.168.178.11`).
+- **Router:** ISP router at `192.168.178.1` — acts as gateway only; its DHCP
+  is **disabled** (any "static IP"/reservation entries in it are inert).
+- **DHCP + DNS:** Pi-hole on the Pi serves DHCP for the whole LAN and hands
+  itself out as DNS; local DNS record `photos.davidhappel.nl → 192.168.178.10`.
+  Cutover notes, static-IP details and gotchas in `pi/pihole/README.md`.
+- **Raspberry Pi:** Pi 4B, Ethernet, static `192.168.178.11/24` via
+  `/etc/netplan/` — runs Pi-hole in Docker with `network_mode: host`
+  (required for DHCP; see `pi/pihole/README.md`).
 - **Immich:** running from `immich/` here; nginx reverse proxy on :80/:443,
   Let's Encrypt cert for `photos.davidhappel.nl`, certbot renew loop
-- **Pi:** Pi-hole live on `192.168.1.11` (Pi 4B) — router DHCP points clients
-  at it; local DNS record routes `photos.davidhappel.nl → 192.168.1.10`
+- **Uptime-Kuma:** monitors Immich (hostname + LAN direct-IP), Pi-hole web UI
+  and DNS, router; monitors are managed via `scripts/kuma-monitors.py`.
 
 ## Running & updating services
 
@@ -122,8 +129,9 @@ docker compose run --rm certbot certonly --webroot -w /var/www/certbot --email y
 
 - [x] Move stacks into this repo layout; init git
 - [x] Deploy Pi-hole on the Pi (see pi/pihole/README.md)
-- [x] DHCP reservations in the Zyxel (Zbook .10, Pi .11 — entries must be enabled)
+- [x] Router swap: new ISP router at `192.168.178.1`; DHCP + DNS moved to
+      Pi-hole, both servers static (.10 laptop, .11 Pi)
 - [ ] Install Dockge (manages these same compose files)
-- [x] Add Uptime-Kuma (monitors Immich, Pi-hole)
+- [x] Add Uptime-Kuma (monitors Immich, Pi-hole, router)
 - [ ] Add restic backup job (uploads, pg_dump, this repo)
 - [ ] Later: DDNS + port forwarding; Caddy/Traefik if service count grows
