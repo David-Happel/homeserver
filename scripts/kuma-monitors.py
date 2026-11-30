@@ -26,12 +26,12 @@ MONITORS = {
     ),
     "Immich (LAN direct-IP fallback)": dict(
         type=MonitorType.HTTP,
-        url="http://192.168.1.10",
+        url="http://192.168.178.10",
         interval=120,
     ),
     "Pi-hole web UI": dict(
         type=MonitorType.HTTP,
-        url="http://192.168.1.11/admin/",
+        url="http://192.168.178.11/admin/",
         interval=60,
     ),
     "Pi-hole DNS": dict(
@@ -40,20 +40,30 @@ MONITORS = {
         # forwarding path is exercised, not just its local records
         hostname="example.com",
         # the server to ask — this is what actually tests Pi-hole
-        dns_resolve_server="192.168.1.11",
+        dns_resolve_server="192.168.178.11",
         port=53,
         interval=60,
     ),
     "Router": dict(
         type=MonitorType.PING,
-        hostname="192.168.1.1",
+        hostname="192.168.178.1",
         interval=60,
     ),
 }
 
+# fields to compare/update when a monitor already exists
+# (kuma's API uses different key names for edit than add)
+EDIT_FIELDS = {
+    "url": "url",
+    "hostname": "hostname",
+    "dns_resolve_server": "dns_resolve_server",
+    "port": "port",
+    "interval": "interval",
+}
+
 
 def main() -> int:
-    url = os.environ.get("KUMA_URL", "http://192.168.1.10:3001")
+    url = os.environ.get("KUMA_URL", "http://192.168.178.10:3001")
     user = os.environ.get("KUMA_USER")
     password = os.environ.get("KUMA_PASS")
     if not user or not password:
@@ -61,10 +71,21 @@ def main() -> int:
 
     with UptimeKumaApi(url) as api:
         api.login(user, password)
-        existing = {m["name"] for m in api.get_monitors()}
+        existing = {m["name"]: m for m in api.get_monitors()}
         for name, kwargs in MONITORS.items():
             if name in existing:
-                print(f"  exists  {name}")
+                m = existing[name]
+                updates = {
+                    EDIT_FIELDS[k]: v
+                    for k, v in kwargs.items()
+                    if k in EDIT_FIELDS and m.get(k) != v
+                }
+                if not updates:
+                    print(f"  ok      {name}")
+                    continue
+                result = api.edit_monitor(m["id"], name=name, **updates)
+                ok = result.get("ok") or result.get("monitorID")
+                print(f"  {'updated' if ok else 'FAILED'}  {name}  {updates}")
                 continue
             result = api.add_monitor(name=name, **kwargs)
             # v2 returns {'msg': 'successAdded', 'monitorID': N} (capital D)
