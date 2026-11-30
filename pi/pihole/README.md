@@ -89,6 +89,44 @@ Why it's safe:
 After adding the record, clear the stale IP on clients if needed: toggle
 Wi-Fi off/on (phones) or `sudo resolvectl flush-caches` on Linux.
 
+### DHCP: Pi-hole takes over (new router can't hand out internal DNS)
+
+The new router doesn't allow setting the DHCP DNS server to an internal IP,
+so Pi-hole runs its own DHCP server instead — the lease itself points every
+client at the Pi-hole. Requirements:
+
+- The compose service uses `network_mode: host` (already set). DHCP broadcasts
+  never reach a bridge-mode container — `ports:` mappings are not enough.
+- `cap_add: NET_ADMIN` (already set).
+- Settings → DHCP in the web UI: range + **router/gateway IP must match the
+  new router's subnet**. If the subnet changed from the Zyxel's `192.168.1.x`,
+  update these before disabling the router's DHCP.
+- Cutover order: enable Pi-hole DHCP → disable the router's DHCP → force
+  clients to renew (toggle Wi-Fi). Old leases stick until renewed.
+- Verify a client got its DNS from the Pi: `nslookup pi.hole`, or check the
+  DHCP server field in the client's network details.
+- Escape hatch if the Pi is down: clients keep working on existing leases;
+  only *new* leases stall. Re-enabling the router's DHCP recovers the network.
+
+### Static IPs (post cutover, new router subnet 192.168.178.0/24)
+
+- **Immich laptop:** true static (`ipv4.method manual`) at `192.168.178.10/24`,
+  gateway `.1`, DNS pinned to the Pi-hole (`192.168.178.11`). The router's old
+  DHCP reservation is inert (its DHCP is off) and can be deleted.
+- **The Pi itself:** static at `192.168.178.11/24` via
+  `/etc/netplan/90-NM-*.yaml` (dhcp4 off, default route via `.1`, DNS `.11`).
+- Never let the Pi's IP drift — the whole LAN's DNS and every local DNS record
+  point at it.
+
+### Gotcha: never `nmcli device reapply`/`con mod` on the Pi
+
+The Pi's ethernet connection is netplan-managed (profile `netplan-eth0`, Ubuntu
+image). `nmcli device reapply` on it can deactivate the connection without
+recovery — the Pi drops off the network and SSH is gone until a physical
+reboot. Change its network config only via `/etc/netplan/*.yaml` +
+`sudo netplan apply`. (Encountered 2025-11: reapply orphaned the interface; a
+power cycle restored it, applying the static config at boot.)
+
 ### Gotcha: changing router DNS doesn't reach running containers
 
 Docker snapshots the host's `/etc/resolv.conf` into containers at creation.

@@ -8,10 +8,11 @@ services:
   pihole:
     container_name: pihole
     image: pihole/pihole:latest
-    ports:
-      - "53:53/tcp"
-      - "53:53/udp"
-      - "80:80/tcp"     # web UI — only service on the Pi, so :80 is fine
+    # Host networking is REQUIRED for DHCP: DHCPDISCOVER broadcasts on the LAN
+    # never reach a bridged container, so `ports:` mappings alone can't serve it.
+    # With host mode, `ports:` is ignored — DNS :53 and web UI :80 bind directly
+    # on the Pi.
+    network_mode: host
     environment:
       TZ: ${TZ}
       # set in .env (copy .env.example); change after first login
@@ -22,8 +23,6 @@ services:
       FTLCONF_dns_listeningMode: all
     volumes:
       - ./etc-pihole:/etc/pihole
-      # uncomment if you also want Pi-hole as the Pi's own DHCP server:
-      # - ./etc-dnsmasq.d:/etc/dnsmasq.d
     cap_add:
       - NET_ADMIN
     restart: unless-stopped
